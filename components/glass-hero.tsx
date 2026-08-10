@@ -1,161 +1,13 @@
-"use client";
-
-import React, { useEffect, useRef } from "react";
-
-const DESKTOP_RADIUS = 235;
-const MOBILE_RADIUS = 150;
+import React from "react";
 
 export default function GlassHero() {
-  const containerRef = useRef<HTMLDivElement | null>(null);
-  const rawPos = useRef({ x: -999, y: -999 });
-  const smoothPos = useRef({ x: -999, y: -999 });
-  const currentRadius = useRef(0);
-  const targetRadius = useRef(0);
-  const isTouchTracking = useRef(false);
-  const rafId = useRef<number | null>(null);
-
-  useEffect(() => {
-    const el = containerRef.current;
-    if (!el) return;
-
-    // Check prefers-reduced-motion
-    const mediaQuery = window.matchMedia("(prefers-reduced-motion: reduce)");
-    let isReducedMotion = mediaQuery.matches;
-
-    const onMotionPreferenceChange = (e: MediaQueryListEvent) => {
-      isReducedMotion = e.matches;
-    };
-    mediaQuery.addEventListener("change", onMotionPreferenceChange);
-
-    const lerp = (start: number, end: number, factor: number) =>
-      start + (end - start) * factor;
-
-    // Dedicated single RAF animation loop
-    const tick = () => {
-      const posFactor = isReducedMotion ? 1 : 0.14;
-      const radFactor = isReducedMotion ? 1 : 0.12;
-
-      // Interpolate coordinates
-      smoothPos.current.x = lerp(smoothPos.current.x, rawPos.current.x, posFactor);
-      smoothPos.current.y = lerp(smoothPos.current.y, rawPos.current.y, posFactor);
-
-      // Interpolate mask radius
-      currentRadius.current = lerp(
-        currentRadius.current,
-        targetRadius.current,
-        radFactor
-      );
-
-      // Snap near-zero radius
-      if (currentRadius.current < 0.05 && targetRadius.current === 0) {
-        currentRadius.current = 0;
-      }
-
-      // Update CSS variables directly on container element without React re-renders
-      el.style.setProperty("--reveal-x", `${smoothPos.current.x.toFixed(2)}px`);
-      el.style.setProperty("--reveal-y", `${smoothPos.current.y.toFixed(2)}px`);
-      el.style.setProperty(
-        "--reveal-radius",
-        `${currentRadius.current.toFixed(2)}px`
-      );
-
-      rafId.current = requestAnimationFrame(tick);
-    };
-
-    rafId.current = requestAnimationFrame(tick);
-
-    return () => {
-      if (rafId.current !== null) {
-        cancelAnimationFrame(rafId.current);
-      }
-      mediaQuery.removeEventListener("change", onMotionPreferenceChange);
-    };
-  }, []);
-
-  // Desktop Pointer Handlers
-  const handlePointerEnter = (e: React.PointerEvent<HTMLDivElement>) => {
-    if (e.pointerType === "mouse") {
-      const rect = e.currentTarget.getBoundingClientRect();
-      const x = e.clientX - rect.left;
-      const y = e.clientY - rect.top;
-
-      rawPos.current = { x, y };
-      smoothPos.current = { x, y };
-      targetRadius.current = DESKTOP_RADIUS;
-    }
-  };
-
-  const handlePointerMove = (e: React.PointerEvent<HTMLDivElement>) => {
-    const rect = e.currentTarget.getBoundingClientRect();
-    const x = e.clientX - rect.left;
-    const y = e.clientY - rect.top;
-
-    if (e.pointerType === "mouse") {
-      rawPos.current = { x, y };
-      if (targetRadius.current === 0) {
-        targetRadius.current = DESKTOP_RADIUS;
-      }
-    } else if (isTouchTracking.current) {
-      rawPos.current = { x, y };
-    }
-  };
-
-  const handlePointerLeave = (e: React.PointerEvent<HTMLDivElement>) => {
-    if (e.pointerType === "mouse") {
-      targetRadius.current = 0;
-    }
-  };
-
-  // Mobile Touch Handlers
-  const handlePointerDown = (e: React.PointerEvent<HTMLDivElement>) => {
-    if (e.pointerType !== "mouse") {
-      isTouchTracking.current = true;
-      try {
-        e.currentTarget.setPointerCapture(e.pointerId);
-      } catch {
-        // Fallback for browsers that don't support pointer capture
-      }
-      const rect = e.currentTarget.getBoundingClientRect();
-      const x = e.clientX - rect.left;
-      const y = e.clientY - rect.top;
-
-      rawPos.current = { x, y };
-      smoothPos.current = { x, y };
-      targetRadius.current = MOBILE_RADIUS;
-    }
-  };
-
-  const handlePointerUpOrCancel = (e: React.PointerEvent<HTMLDivElement>) => {
-    if (e.pointerType !== "mouse") {
-      isTouchTracking.current = false;
-      targetRadius.current = 0;
-      try {
-        if (e.currentTarget.hasPointerCapture(e.pointerId)) {
-          e.currentTarget.releasePointerCapture(e.pointerId);
-        }
-      } catch {
-        // Safe fallback
-      }
-    }
-  };
-
   return (
     <div className="w-full bg-[#edf5ff] text-[#090e17]">
       {/* ========================================================================= */}
-      {/* 1. HERO CHAPTER (100dvh Full-Screen Interactive Portrait Experience)     */}
+      {/* 1. HERO CHAPTER (100dvh Full-Screen Editorial Portrait Experience)       */}
       {/* ========================================================================= */}
       <section
-        ref={containerRef}
-        onPointerEnter={handlePointerEnter}
-        onPointerMove={handlePointerMove}
-        onPointerLeave={handlePointerLeave}
-        onPointerDown={handlePointerDown}
-        onPointerUp={handlePointerUpOrCancel}
-        onPointerCancel={handlePointerUpOrCancel}
-        className="relative isolate min-h-[100dvh] h-[100dvh] min-w-[320px] w-full overflow-hidden select-none bg-[#edf5ff] text-[#090e17] touch-none"
-        style={{
-          WebkitTouchCallout: "none",
-        }}
+        className="relative isolate min-h-[100dvh] h-[100dvh] min-w-[320px] w-full overflow-hidden select-none bg-[#edf5ff] text-[#090e17]"
       >
         {/* LAYER 1: Base Editorial Portrait */}
         <div
@@ -163,13 +15,7 @@ export default function GlassHero() {
           className="absolute inset-0 z-[1] bg-portrait-base bg-cover bg-center bg-no-repeat pointer-events-none anim-portrait"
         />
 
-        {/* LAYER 2: Reveal Liquid-Glass Anatomical Transformation Portrait */}
-        <div
-          aria-hidden="true"
-          className="absolute inset-0 z-[2] bg-portrait-reveal bg-cover bg-center bg-no-repeat reveal-mask-layer pointer-events-none"
-        />
-
-        {/* LAYER 3: Technical Editorial Grid (Understated & Non-blocking) */}
+        {/* LAYER 2: Technical Editorial Grid (Understated & Non-blocking) */}
         <div
           aria-hidden="true"
           className="absolute inset-0 z-[3] pointer-events-none anim-grid"

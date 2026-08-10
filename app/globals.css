@@ -9,9 +9,6 @@
   --tech-line: rgba(148, 163, 184, 0.28);
   --tech-line-subtle: rgba(148, 163, 184, 0.12);
   --ease-editorial: cubic-bezier(0.16, 1, 0.3, 1);
-  --reveal-x: -999px;
-  --reveal-y: -999px;
-  --reveal-radius: 0px;
 }
 
 * {
@@ -31,42 +28,14 @@ body {
   font-feature-settings: "cv02", "cv03", "cv04", "cv11";
 }
 
-/* CSS Radial Liquid-Glass Masking */
-.reveal-mask-layer {
-  -webkit-mask-image: radial-gradient(
-    circle var(--reveal-radius) at var(--reveal-x) var(--reveal-y),
-    rgba(255, 255, 255, 0.94) 0%,
-    rgba(255, 255, 255, 0.94) 62%,
-    rgba(255, 255, 255, 0.72) 76%,
-    rgba(255, 255, 255, 0.28) 90%,
-    transparent 100%
-  );
-  mask-image: radial-gradient(
-    circle var(--reveal-radius) at var(--reveal-x) var(--reveal-y),
-    rgba(255, 255, 255, 0.94) 0%,
-    rgba(255, 255, 255, 0.94) 62%,
-    rgba(255, 255, 255, 0.72) 76%,
-    rgba(255, 255, 255, 0.28) 90%,
-    transparent 100%
-  );
-  pointer-events: none;
-  will-change: mask-image, -webkit-mask-image;
-}
-
-/* Responsive Image Layer Switching */
+/* Responsive Editorial Portrait */
 .bg-portrait-base {
   background-image: url('/images/Base_image_desktop.png');
-}
-.bg-portrait-reveal {
-  background-image: url('/images/Reveal_image_desktop.png');
 }
 
 @media (max-width: 767px) and (orientation: portrait) {
   .bg-portrait-base {
     background-image: url('/images/Base_image_mobile.png');
-  }
-  .bg-portrait-reveal {
-    background-image: url('/images/Reveal_image_mobile.png');
   }
 }
 
